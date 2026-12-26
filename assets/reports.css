@@ -1,5 +1,7 @@
 .reports-page {
     display: flex;
+    align-items: flex-start;
+    min-height: 100vh;
     margin: 0;
     color: #2c3e50;
     background: #f4f4f9;
@@ -7,13 +9,25 @@
 }
 
 .reports-page .sidebar {
-    flex: 0 0 240px;
+    position: sticky;
+    inset: auto;
+    top: 0;
+    z-index: 30;
+    box-sizing: border-box;
+    flex: 0 0 250px;
+    width: 250px;
+    height: 100vh;
     min-height: 100vh;
+    overflow-y: auto;
 }
 
 .reports-page .main-content {
+    box-sizing: border-box;
     flex: 1;
+    width: auto;
+    max-width: none;
     min-width: 0;
+    margin: 0;
     padding: 20px;
 }
 
@@ -207,8 +221,8 @@
 }
 
 .report-editor-page .main-content {
-    max-width: 1500px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
 }
 
 .report-current-image {
@@ -228,11 +242,16 @@
     }
 
     .reports-page .sidebar {
+        position: relative;
         width: 100%;
+        height: auto;
         min-height: auto;
+        overflow: visible;
     }
 
     .reports-page .main-content {
+        width: 100%;
+        margin: 0;
         padding: 12px;
     }
 
