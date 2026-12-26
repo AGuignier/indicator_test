@@ -43,6 +43,23 @@ Les en-têtes, pieds de page, notes de bas de page, notes de fin, polices incorp
 
 L’export `.docx` utilise une conversion HTML simplifiée. Il ne garantit pas la recréation des champs de sommaire, des compteurs CSS, des sauts de page ou de la fidélité visuelle du document source. L’export HTML est le format qui conserve le mieux le rendu importé.
 
+## Gestion des rapports
+
+- `Rapports.php` affiche les cartes des rapports avec export Word, export PDF, modification, duplication et suppression.
+- `page_rapport.php` permet de créer ou modifier un rapport, importer un DOCX et une image, puis enregistrer ou exporter le contenu.
+- `menu.php` contient l’entrée **Mes rapports** après **Mes présentations**.
+- `rapport_actions.php` gère les écritures et `rapport_export.php` les téléchargements après vérification de la session et de la propriété du rapport.
+
+### Installation MySQL / XAMPP
+
+1. Sélectionner la base dans phpMyAdmin puis importer `sql/create_rapports.sql`.
+2. Configurer `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASS` dans l’environnement Apache. À défaut, `database.php` utilise `127.0.0.1`, la base `indicator`, l’utilisateur `root` et un mot de passe vide, comme sur une installation XAMPP locale par défaut.
+3. Activer les extensions PHP `pdo_mysql`, `dom`, `zip` et `fileinfo`, puis autoriser Apache à écrire dans `uploads/rapports`.
+4. Conserver les fichiers existants `styles.css`, `login.php` et la configuration applicative. Le fichier `config.php` n’est pas inclus dans ce dépôt.
+5. Autoriser l’accès Internet du navigateur pour les CDN Tiptap et html2pdf. Le PDF est généré et téléchargé par le navigateur.
+
+Les requêtes utilisent PDO avec des requêtes préparées, les actions POST exigent un jeton CSRF et chaque rapport est limité à son `idutilisateur`. Sous Apache, `uploads/rapports/.htaccess` interdit l’accès direct aux fichiers ; sous Nginx, appliquer une règle équivalente.
+
 ### Vérifications statiques
 
 ```bash

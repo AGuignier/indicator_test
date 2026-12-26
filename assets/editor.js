@@ -426,6 +426,9 @@ fileInput.addEventListener('change', async () => {
             .replace(/\.docx$/i, '')
             .replace(/[\\/:*?"<>|]/g, '-')
             .trim() || 'document';
+        window.dispatchEvent(new window.CustomEvent('indicator:imported', {
+            detail: { baseName, fileName: file.name }
+        }));
         closeSourcePanel();
         showImportMessages(result.messages);
         setStatus(`« ${file.name} » a été importé et peut maintenant être modifié.`);
@@ -438,7 +441,7 @@ fileInput.addEventListener('change', async () => {
     }
 });
 
-exportHtmlButton.addEventListener('click', () => {
+exportHtmlButton?.addEventListener('click', () => {
     const blob = new Blob([buildDocumentHtml()], { type: 'text/html;charset=utf-8' });
     downloadBlob(blob, `${baseName}.html`);
     setStatus('Le fichier HTML a été généré.');
@@ -462,3 +465,16 @@ exportDocxButton.addEventListener('click', () => {
 });
 
 setStatus('Éditeur prêt. Importez un fichier .docx ou modifiez le document de test.');
+
+window.indicatorEditor = {
+    getDocumentHtml: buildDocumentHtml,
+    getContent: () => editor.getHTML(),
+    getStyles: getWordStyles,
+    setStyles: setWordStyles,
+    setBaseName: value => {
+        baseName = value || 'document';
+    },
+    getEditor: () => editor
+};
+
+window.dispatchEvent(new window.CustomEvent('indicator:ready'));
