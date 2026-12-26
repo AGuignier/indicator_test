@@ -1,7 +1,9 @@
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
+import { renderDocx, wordExtensions } from './word-document.js';
 
 const editorElement = document.querySelector('#editor');
+const wordStyleContainer = document.querySelector('#word-styles');
 const toolbar = document.querySelector('#toolbar');
 const fileInput = document.querySelector('#docx-file');
 const statusElement = document.querySelector('#status');
@@ -27,8 +29,9 @@ function sanitize(html) {
 
     return window.DOMPurify.sanitize(html, {
         USE_PROFILES: { html: true },
-        FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
-        FORBID_ATTR: ['style']
+        FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'iframe', 'object', 'embed'],
+        ALLOW_DATA_ATTR: true,
+        ADD_ATTR: ['colwidth']
     });
 }
 
@@ -47,7 +50,8 @@ const editor = new Editor({
     extensions: [
         StarterKit.configure({
             heading: { levels: [1, 2, 3] }
-        })
+        }),
+        ...wordExtensions
     ],
     content: editorElement.dataset.initialContent || '<p></p>',
     editorProps: {
@@ -111,9 +115,30 @@ function showImportMessages(messages) {
     importMessages.hidden = messages.length === 0;
 }
 
+function setWordStyles(styles) {
+    wordStyleContainer.replaceChildren();
+
+    styles.forEach(css => {
+        const style = document.createElement('style');
+        style.textContent = css;
+        wordStyleContainer.append(style);
+    });
+}
+
+function getWordStyles() {
+    return Array.from(wordStyleContainer.querySelectorAll('style'))
+        .map(style => style.textContent)
+        .join('\n');
+}
+
+function escapeStyleContents(value) {
+    return value.replace(/<\/style/gi, '');
+}
+
 function buildDocumentHtml() {
     const title = escapeHtml(baseName);
     const content = editor.getHTML();
+    const wordStyles = escapeStyleContents(getWordStyles());
 
     return `<!doctype html>
 <html lang="fr">
@@ -122,8 +147,12 @@ function buildDocumentHtml() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <style>
-body { max-width: 800px; margin: 2rem auto; padding: 0 1rem; font-family: Arial, sans-serif; line-height: 1.5; color: #172b4d; }
+body { margin: 0; padding: 24px; font-family: Arial, sans-serif; line-height: 1.5; color: #172b4d; background: #f4f6f8; }
+section.docx { box-sizing: border-box; margin: 0 auto 24px; background: #ffffff; break-after: page; page-break-after: always; }
+section.docx:last-child { break-after: auto; page-break-after: auto; }
 blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid #94a3b8; color: #5b6b7b; }
+table { border-collapse: collapse; }
+${wordStyles}
 </style>
 </head>
 <body>${content}</body>
@@ -191,7 +220,7 @@ fileInput.addEventListener('change', async () => {
         return;
     }
 
-    if (!window.mammoth || !window.DOMPurify) {
+    if (!window.docx || !window.JSZip || !window.DOMPurify) {
         setStatus('Les modules d’import n’ont pas pu être chargés. Vérifiez votre connexion puis rechargez la page.', true);
         return;
     }
@@ -203,8 +232,9 @@ fileInput.addEventListener('change', async () => {
 
     try {
         const arrayBuffer = await file.arrayBuffer();
-        const result = await window.mammoth.convertToHtml({ arrayBuffer });
-        const cleanHtml = sanitize(result.value);
+        const result = await renderDocx(arrayBuffer);
+        const cleanHtml = sanitize(result.html);
+        setWordStyles(result.styles);
         editor.commands.setContent(cleanHtml || '<p></p>');
         baseName = file.name
             .replace(/\.docx$/i, '')
