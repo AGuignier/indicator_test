@@ -72,7 +72,7 @@
                 element.classList.toggle('is-selected', selected);
                 element.setAttribute('aria-pressed', selected ? 'true' : 'false');
             });
-            insertButton.disabled = !selectedGraph.lien_execution;
+            insertButton.disabled = !selectedGraph.lien_imagegraph;
         }
 
         function renderGraphs(graphs) {
@@ -88,7 +88,7 @@
                     id,
                     titre: String(graph.titre || 'Graphe ' + id),
                     description: String(graph.description || ''),
-                    lien_execution: safeImageUrl(graph.lien_execution)
+                    lien_imagegraph: safeImageUrl(graph.lien_imagegraph)
                 };
                 const item = document.createElement('button');
                 const text = document.createElement('span');
@@ -111,8 +111,8 @@
                 image.alt = normalized.titre;
                 image.loading = 'lazy';
 
-                if (normalized.lien_execution) {
-                    image.src = normalized.lien_execution;
+                if (normalized.lien_imagegraph) {
+                    image.src = normalized.lien_imagegraph;
                     visual.append(image);
                 } else {
                     visual.textContent = 'Image indisponible';
@@ -207,7 +207,7 @@
         }
 
         function insertSelectedGraph() {
-            if (!selectedGraph || !selectedGraph.lien_execution || insertionPos === null) {
+            if (!selectedGraph || !selectedGraph.lien_imagegraph || insertionPos === null) {
                 return;
             }
 
@@ -219,7 +219,7 @@
                     attrs: {
                         graphId: String(graph.id),
                         name: graph.titre,
-                        src: graph.lien_execution,
+                        src: graph.lien_imagegraph,
                         alt: graph.titre
                     }
                 })

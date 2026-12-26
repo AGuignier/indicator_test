@@ -18,12 +18,17 @@ function normalizeReportGraph(array $row): ?array
     }
 
     $title = trim((string) ($row['titre'] ?? $row['nom'] ?? ''));
+    $image = trim((string) ($row['lien_imagegraph'] ?? ''));
+
+    if ($image === '') {
+        $image = trim((string) ($row['lien_execution'] ?? ''));
+    }
 
     return [
         'id' => $id,
         'titre' => $title !== '' ? $title : 'Graphe ' . $id,
         'description' => trim((string) ($row['description'] ?? '')),
-        'lien_execution' => trim((string) ($row['lien_execution'] ?? $row['lien_imagegraph'] ?? '')),
+        'lien_imagegraph' => $image,
     ];
 }
 
