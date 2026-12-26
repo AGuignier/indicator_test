@@ -95,21 +95,123 @@ button.is-active {
     justify-content: space-between;
 }
 
+.icon-definitions {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
 .toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
+    align-items: center;
     margin-bottom: 0;
-    padding: 0.75rem;
+    padding: 0.5rem;
     border: 1px solid #dbe2e8;
     border-radius: 8px 8px 0 0;
-    background: #f8fafc;
+    background: #f1f5f9;
+}
+
+.toolbar-group {
+    display: flex;
+    gap: 0.2rem;
+    align-items: center;
+    padding: 0.15rem 0.35rem;
+    border-right: 1px solid #dbe2e8;
+}
+
+.toolbar-group:last-child {
+    border-right: 0;
+}
+
+.tool-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 5px;
+    border-color: transparent;
+    background: transparent;
+}
+
+.tool-button:hover:not(:disabled) {
+    border-color: #cbd5e1;
+    background: #ffffff;
+}
+
+.tool-button.is-active {
+    border-color: #93c5fd;
+    background: #dbeafe;
+}
+
+.tool-button.danger {
+    color: #b91c1c;
+}
+
+.toolbar-select {
+    height: 32px;
+    max-width: 130px;
+    padding: 0 1.5rem 0 0.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #172b4d;
+    background: #ffffff;
+}
+
+.color-tool {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.color-tool:hover,
+.color-tool:focus-within {
+    border-color: #cbd5e1;
+    background: #ffffff;
+}
+
+.color-tool input {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+}
+
+.contextual-tools {
+    border-radius: 6px;
+    background: #eef6ff;
+}
+
+.toolbar-end {
+    margin-left: auto;
 }
 
 .editor {
+    height: 65vh;
     min-height: 320px;
+    max-height: 720px;
     padding: 1rem;
     overflow: auto;
+    overscroll-behavior: contain;
     border: 1px solid #dbe2e8;
     border-top: 0;
     border-radius: 0 0 8px 8px;
@@ -144,6 +246,28 @@ button.is-active {
 .editor .ProseMirror td,
 .editor .ProseMirror th {
     vertical-align: top;
+}
+
+.docx-manual-page-break {
+    position: relative;
+    margin: 1.5rem 0;
+    border-top: 2px dashed #94a3b8;
+}
+
+.docx-manual-page-break::after {
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    padding: 0 0.5rem;
+    transform: translateX(-50%);
+    color: #64748b;
+    background: #ffffff;
+    font-size: 0.75rem;
+    content: "Saut de page";
+}
+
+.docx-manual-page-break.ProseMirror-selectednode {
+    outline: 2px solid #2563eb;
 }
 
 .editor .ProseMirror blockquote {
@@ -189,13 +313,44 @@ button.is-active {
 }
 
 .source-panel textarea {
+    display: block;
     width: 100%;
-    resize: vertical;
+    height: min(60vh, 520px);
+    min-height: 260px;
+    max-height: 75vh;
     padding: 0.75rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    resize: vertical;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     line-height: 1.5;
+    white-space: pre;
+}
+
+.editor,
+.source-panel textarea {
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+.editor::-webkit-scrollbar,
+.source-panel textarea::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.editor::-webkit-scrollbar-track,
+.source-panel textarea::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+
+.editor::-webkit-scrollbar-thumb,
+.source-panel textarea::-webkit-scrollbar-thumb {
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    background: #94a3b8;
 }
 
 .actions {
@@ -232,6 +387,15 @@ button.is-active {
         break-after: auto;
         page-break-after: auto;
     }
+
+    .docx-manual-page-break {
+        margin: 0;
+        border: 0;
+    }
+
+    .docx-manual-page-break::after {
+        content: none;
+    }
 }
 
 @media (max-width: 600px) {
@@ -244,7 +408,13 @@ button.is-active {
         padding: 1rem;
     }
 
-    .toolbar button {
-        flex: 1 1 auto;
+    .toolbar-select {
+        flex: 1 1 120px;
+        max-width: none;
+    }
+
+    .editor {
+        height: 60vh;
+        padding: 0.5rem;
     }
 }

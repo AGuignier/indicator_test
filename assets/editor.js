@@ -5,6 +5,10 @@ import { renderDocx, wordExtensions } from './word-document.js';
 const editorElement = document.querySelector('#editor');
 const wordStyleContainer = document.querySelector('#word-styles');
 const toolbar = document.querySelector('#toolbar');
+const blockStyle = document.querySelector('#block-style');
+const tableTools = document.querySelector('#table-tools');
+const textColorInput = document.querySelector('#text-color');
+const highlightColorInput = document.querySelector('#highlight-color');
 const fileInput = document.querySelector('#docx-file');
 const statusElement = document.querySelector('#status');
 const importMessages = document.querySelector('#import-messages');
@@ -62,31 +66,77 @@ const editor = new Editor({
 });
 
 const actions = {
+    undo: () => editor.chain().focus().undo().run(),
+    redo: () => editor.chain().focus().redo().run(),
     bold: () => editor.chain().focus().toggleBold().run(),
     italic: () => editor.chain().focus().toggleItalic().run(),
+    underline: () => editor.chain().focus().toggleUnderline().run(),
     strike: () => editor.chain().focus().toggleStrike().run(),
+    subscript: () => editor.chain().focus().toggleSubscript().run(),
+    superscript: () => editor.chain().focus().toggleSuperscript().run(),
     paragraph: () => editor.chain().focus().setParagraph().run(),
     heading1: () => editor.chain().focus().toggleHeading({ level: 1 }).run(),
     heading2: () => editor.chain().focus().toggleHeading({ level: 2 }).run(),
     heading3: () => editor.chain().focus().toggleHeading({ level: 3 }).run(),
+    alignLeft: () => editor.chain().focus().setTextAlign('left').run(),
+    alignCenter: () => editor.chain().focus().setTextAlign('center').run(),
+    alignRight: () => editor.chain().focus().setTextAlign('right').run(),
+    alignJustify: () => editor.chain().focus().setTextAlign('justify').run(),
     bulletList: () => editor.chain().focus().toggleBulletList().run(),
     orderedList: () => editor.chain().focus().toggleOrderedList().run(),
     blockquote: () => editor.chain().focus().toggleBlockquote().run(),
-    undo: () => editor.chain().focus().undo().run(),
-    redo: () => editor.chain().focus().redo().run()
+    setLink: () => {
+        const previousUrl = editor.getAttributes('link').href || '';
+        const url = window.prompt('Adresse du lien', previousUrl || 'https://');
+
+        if (url === null) {
+            return;
+        }
+
+        const chain = editor.chain().focus().extendMarkRange('link');
+
+        if (!url.trim()) {
+            chain.unsetLink().run();
+            return;
+        }
+
+        chain.setLink({ href: url.trim() }).run();
+    },
+    unsetLink: () => editor.chain().focus().extendMarkRange('link').unsetLink().run(),
+    insertTable: () => editor.chain().focus().insertTable({
+        rows: 3,
+        cols: 3,
+        withHeaderRow: true
+    }).run(),
+    addRowAfter: () => editor.chain().focus().addRowAfter().run(),
+    addColumnAfter: () => editor.chain().focus().addColumnAfter().run(),
+    deleteRow: () => editor.chain().focus().deleteRow().run(),
+    deleteColumn: () => editor.chain().focus().deleteColumn().run(),
+    deleteTable: () => editor.chain().focus().deleteTable().run(),
+    mergeCells: () => editor.chain().focus().mergeCells().run(),
+    splitCell: () => editor.chain().focus().splitCell().run(),
+    setPageBreak: () => editor.chain().focus().setPageBreak().run()
 };
 
 const activeStates = {
     bold: () => editor.isActive('bold'),
     italic: () => editor.isActive('italic'),
+    underline: () => editor.isActive('underline'),
     strike: () => editor.isActive('strike'),
+    subscript: () => editor.isActive('subscript'),
+    superscript: () => editor.isActive('superscript'),
     paragraph: () => editor.isActive('paragraph'),
     heading1: () => editor.isActive('heading', { level: 1 }),
     heading2: () => editor.isActive('heading', { level: 2 }),
     heading3: () => editor.isActive('heading', { level: 3 }),
+    alignLeft: () => editor.isActive({ textAlign: 'left' }),
+    alignCenter: () => editor.isActive({ textAlign: 'center' }),
+    alignRight: () => editor.isActive({ textAlign: 'right' }),
+    alignJustify: () => editor.isActive({ textAlign: 'justify' }),
     bulletList: () => editor.isActive('bulletList'),
     orderedList: () => editor.isActive('orderedList'),
-    blockquote: () => editor.isActive('blockquote')
+    blockquote: () => editor.isActive('blockquote'),
+    setLink: () => editor.isActive('link')
 };
 
 function refreshToolbar() {
@@ -95,12 +145,31 @@ function refreshToolbar() {
         button.classList.toggle('is-active', isActive);
         button.setAttribute('aria-pressed', String(isActive));
     });
+
+    blockStyle.value = ['heading1', 'heading2', 'heading3']
+        .find(action => activeStates[action]()) || 'paragraph';
+    tableTools.hidden = !editor.isActive('table');
+    toolbar.querySelector('[data-action="undo"]').disabled = !editor.can().undo();
+    toolbar.querySelector('[data-action="redo"]').disabled = !editor.can().redo();
+
+    const color = editor.getAttributes('textStyle').color || '';
+    const highlight = editor.getAttributes('highlight').color || '';
+
+    if (/^#[0-9a-f]{6}$/i.test(color)) {
+        textColorInput.value = color;
+    }
+
+    if (/^#[0-9a-f]{6}$/i.test(highlight)) {
+        highlightColorInput.value = highlight;
+    }
 }
 
 function closeSourcePanel() {
     sourcePanel.hidden = true;
     toggleSourceButton.setAttribute('aria-expanded', 'false');
-    toggleSourceButton.textContent = 'Modifier le HTML';
+    toggleSourceButton.setAttribute('aria-label', 'Modifier le HTML');
+    toggleSourceButton.title = 'Modifier le HTML';
+    toggleSourceButton.classList.remove('is-active');
 }
 
 function showImportMessages(messages) {
@@ -150,6 +219,7 @@ function buildDocumentHtml() {
 body { margin: 0; padding: 24px; font-family: Arial, sans-serif; line-height: 1.5; color: #172b4d; background: #f4f6f8; }
 section.docx { box-sizing: border-box; margin: 0 auto 24px; background: #ffffff; break-after: page; page-break-after: always; }
 section.docx:last-child { break-after: auto; page-break-after: auto; }
+.docx-manual-page-break { margin: 24px 0; border-top: 2px dashed #94a3b8; }
 blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid #94a3b8; color: #5b6b7b; }
 table { border-collapse: collapse; }
 ${wordStyles}
@@ -180,6 +250,18 @@ toolbar.addEventListener('click', event => {
     actions[button.dataset.action]?.();
 });
 
+blockStyle.addEventListener('change', () => {
+    actions[blockStyle.value]?.();
+});
+
+textColorInput.addEventListener('change', () => {
+    editor.chain().focus().setColor(textColorInput.value).run();
+});
+
+highlightColorInput.addEventListener('change', () => {
+    editor.chain().focus().setHighlight({ color: highlightColorInput.value }).run();
+});
+
 editor.on('transaction', refreshToolbar);
 editor.on('selectionUpdate', refreshToolbar);
 refreshToolbar();
@@ -193,7 +275,9 @@ toggleSourceButton.addEventListener('click', () => {
     sourceInput.value = editor.getHTML();
     sourcePanel.hidden = false;
     toggleSourceButton.setAttribute('aria-expanded', 'true');
-    toggleSourceButton.textContent = 'Masquer le HTML';
+    toggleSourceButton.setAttribute('aria-label', 'Masquer le HTML');
+    toggleSourceButton.title = 'Masquer le HTML';
+    toggleSourceButton.classList.add('is-active');
     sourceInput.focus();
 });
 

@@ -1,10 +1,17 @@
-import { Extension, Node } from '@tiptap/core';
+import { Extension, Mark, Node } from '@tiptap/core';
 import Table from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
 import TableHeader from '@tiptap/extension-table-header';
 import TableCell from '@tiptap/extension-table-cell';
 import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
+import Underline from '@tiptap/extension-underline';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import TextStyle from '@tiptap/extension-text-style';
+import Color from '@tiptap/extension-color';
+import Highlight from '@tiptap/extension-highlight';
+import TextAlign from '@tiptap/extension-text-align';
 
 const wordNamespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const preservedAttributes = [
@@ -16,7 +23,8 @@ const preservedAttributes = [
     'data-word-toc-start',
     'data-word-toc-end',
     'data-word-style',
-    'data-word-numbering'
+    'data-word-numbering',
+    'data-word-run'
 ];
 
 function preservedAttribute(name) {
@@ -83,18 +91,43 @@ const DocxArticle = Node.create({
     }
 });
 
-const DocxRun = Node.create({
+const DocxRun = Mark.create({
     name: 'docxRun',
-    group: 'inline',
-    inline: true,
-    content: 'inline*',
+    priority: 110,
 
     parseHTML() {
-        return [{ tag: 'span' }];
+        return [{ tag: 'span[data-word-run]' }];
     },
 
     renderHTML({ HTMLAttributes }) {
         return ['span', HTMLAttributes, 0];
+    }
+});
+
+const WordPageBreak = Node.create({
+    name: 'wordPageBreak',
+    group: 'block',
+    atom: true,
+
+    parseHTML() {
+        return [{ tag: 'div[data-page-break]' }];
+    },
+
+    renderHTML() {
+        return [
+            'div',
+            {
+                class: 'docx-manual-page-break',
+                'data-page-break': 'true',
+                style: 'break-after: page; page-break-after: always;'
+            }
+        ];
+    },
+
+    addCommands() {
+        return {
+            setPageBreak: () => ({ chain }) => chain().insertContent({ type: 'wordPageBreak' })
+        };
     }
 });
 
@@ -103,6 +136,14 @@ export const wordExtensions = [
     DocxPage,
     DocxArticle,
     DocxRun,
+    WordPageBreak,
+    Underline,
+    Subscript,
+    Superscript,
+    TextStyle,
+    Color,
+    Highlight.configure({ multicolor: true }),
+    TextAlign.configure({ types: ['paragraph', 'heading'] }),
     Table.configure({ resizable: false }),
     TableRow,
     TableHeader,
@@ -135,6 +176,12 @@ function cssWidthToPx(value) {
     const unit = (match[2] || 'px').toLowerCase();
 
     return Math.max(1, Math.round(parseFloat(match[1]) * factors[unit]));
+}
+
+function preserveWordRuns(container) {
+    container.querySelectorAll('span').forEach(span => {
+        span.setAttribute('data-word-run', 'true');
+    });
 }
 
 function preserveTableWidths(container) {
@@ -331,6 +378,7 @@ export async function renderDocx(arrayBuffer) {
             debug: false
         });
 
+        preserveWordRuns(container);
         preserveTableWidths(container);
 
         let messages = [];

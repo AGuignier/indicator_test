@@ -15,7 +15,10 @@ Dépôt de tests et de prototypes.
 - Édition des tableaux avec Tiptap, y compris bordures, fonds, fusions et largeurs de colonnes.
 - Conservation du contenu mis en cache du sommaire et de son instruction de champ dans des attributs `data-*`.
 - Conservation des images et des liens, avec nettoyage DOMPurify du HTML importé.
-- Édition visuelle et édition directe du code HTML.
+- Ruban de modification à icônes SVG avec info-bulles : historique, styles de paragraphe, gras, italique, souligné, barré, indice, exposant, couleurs, surlignage, alignement, listes et liens.
+- Commandes contextuelles pour insérer un tableau, ajouter ou supprimer des lignes et colonnes, fusionner ou diviser des cellules et supprimer le tableau.
+- Insertion de sauts de page manuels.
+- Édition visuelle et édition directe du code HTML, avec ascenseurs verticaux et horizontaux dans les deux fenêtres.
 - Export HTML autonome incluant les CSS générés, ou export `.docx` simplifié.
 - Aucune transmission du document au serveur PHP : les conversions sont effectuées dans le navigateur.
 
