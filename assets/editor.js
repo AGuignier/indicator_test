@@ -20,6 +20,8 @@ const exportHtmlButton = document.querySelector('#export-html');
 const exportDocxButton = document.querySelector('#export-docx');
 const maxFileSize = 10 * 1024 * 1024;
 let baseName = 'document-tiptap';
+let paragraphStyles = [];
+let paragraphStyleMap = new Map();
 
 function setStatus(message, isError = false) {
     statusElement.textContent = message;
@@ -139,6 +141,84 @@ const activeStates = {
     setLink: () => editor.isActive('link')
 };
 
+function currentWordStyleId() {
+    return editor.getAttributes('paragraph')['data-word-style']
+        || editor.getAttributes('heading')['data-word-style']
+        || '';
+}
+
+function hasStyleOption(value) {
+    return Array.from(blockStyle.options).some(option => option.value === value);
+}
+
+function setParagraphStyles(styles, usedStyleIds) {
+    paragraphStyles = styles;
+    paragraphStyleMap = new Map(styles.map(style => [style.id, style]));
+
+    const usedStyleIdsSet = new Set(usedStyleIds);
+    const groups = [
+        ['Styles du document', styles.filter(style => usedStyleIdsSet.has(style.id))],
+        ['Autres styles', styles.filter(style => !usedStyleIdsSet.has(style.id))]
+    ];
+
+    blockStyle.replaceChildren();
+
+    groups.forEach(([label, styles]) => {
+        if (styles.length === 0) {
+            return;
+        }
+
+        const group = document.createElement('optgroup');
+        group.label = label;
+
+        styles
+            .sort((first, second) => first.name.localeCompare(second.name, 'fr'))
+            .forEach(style => {
+                const option = document.createElement('option');
+                option.value = style.id;
+                option.textContent = style.name;
+                group.append(option);
+            });
+
+        blockStyle.append(group);
+    });
+}
+
+function applyWordParagraphStyle(style) {
+    const styleClasses = new Set(paragraphStyles.map(item => item.className));
+    const { state } = editor;
+    const { from, to } = state.selection;
+    const transaction = state.tr;
+
+    state.doc.nodesBetween(from, to, (node, position) => {
+        if (node.type.name !== 'paragraph' && node.type.name !== 'heading') {
+            return;
+        }
+
+        const classes = (node.attrs.class || '')
+            .split(/\s+/)
+            .filter(className => className && !styleClasses.has(className));
+
+        if (!classes.includes(style.className)) {
+            classes.push(style.className);
+        }
+
+        transaction.setNodeMarkup(
+            position,
+            state.schema.nodes.paragraph,
+            {
+                ...node.attrs,
+                class: classes.join(' '),
+                'data-word-style': style.id,
+                'data-word-style-name': style.name
+            },
+            node.marks
+        );
+    });
+
+    editor.view.dispatch(transaction);
+}
+
 function refreshToolbar() {
     toolbar.querySelectorAll('button[data-toggle="true"]').forEach(button => {
         const isActive = activeStates[button.dataset.action]?.() ?? false;
@@ -146,8 +226,22 @@ function refreshToolbar() {
         button.setAttribute('aria-pressed', String(isActive));
     });
 
-    blockStyle.value = ['heading1', 'heading2', 'heading3']
-        .find(action => activeStates[action]()) || 'paragraph';
+    const wordStyleId = currentWordStyleId();
+
+    if (wordStyleId && hasStyleOption(wordStyleId)) {
+        blockStyle.value = wordStyleId;
+    } else {
+        const genericStyle = ['heading1', 'heading2', 'heading3']
+            .find(action => activeStates[action]()) || 'paragraph';
+
+        if (hasStyleOption(genericStyle)) {
+            blockStyle.value = genericStyle;
+        } else if (hasStyleOption('Normal')) {
+            blockStyle.value = 'Normal';
+        } else {
+            blockStyle.selectedIndex = 0;
+        }
+    }
     tableTools.hidden = !editor.isActive('table');
     toolbar.querySelector('[data-action="undo"]').disabled = !editor.can().undo();
     toolbar.querySelector('[data-action="redo"]').disabled = !editor.can().redo();
@@ -251,6 +345,13 @@ toolbar.addEventListener('click', event => {
 });
 
 blockStyle.addEventListener('change', () => {
+    const style = paragraphStyleMap.get(blockStyle.value);
+
+    if (style) {
+        applyWordParagraphStyle(style);
+        return;
+    }
+
     actions[blockStyle.value]?.();
 });
 
@@ -319,6 +420,7 @@ fileInput.addEventListener('change', async () => {
         const result = await renderDocx(arrayBuffer);
         const cleanHtml = sanitize(result.html);
         setWordStyles(result.styles);
+        setParagraphStyles(result.paragraphStyles, result.usedStyleIds);
         editor.commands.setContent(cleanHtml || '<p></p>');
         baseName = file.name
             .replace(/\.docx$/i, '')

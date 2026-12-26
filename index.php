@@ -76,7 +76,7 @@ $initialHtml = '<h1>Document de test</h1><p>Importez un fichier <strong>.docx</s
             </div>
 
             <div class="toolbar-group" role="group" aria-label="Style de paragraphe">
-                <select id="block-style" class="toolbar-select" title="Style de paragraphe" aria-label="Style de paragraphe">
+                <select id="block-style" class="toolbar-select" title="Style Word du paragraphe" aria-label="Style Word du paragraphe">
                     <option value="paragraph">Normal</option>
                     <option value="heading1">Titre 1</option>
                     <option value="heading2">Titre 2</option>

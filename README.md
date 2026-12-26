@@ -10,6 +10,9 @@ Dépôt de tests et de prototypes.
 
 - Import local d’un fichier `.docx` avec docx-preview et JSZip, jusqu’à 10 Mo.
 - Conservation des styles Word sous forme de classes CSS et de styles inline.
+- Lecture de `styles.xml` pour alimenter le menu avec les vrais styles Word, regroupés en styles utilisés et autres styles.
+- Affichage du style Word du paragraphe courant et application à un ou plusieurs paragraphes sans perdre la numérotation ni la mise en forme directe.
+- Conservation des identifiants et noms de styles dans les attributs `data-word-style` et `data-word-style-name` du HTML.
 - Conservation des sauts de page manuels et des sauts matérialisés par Word dans des sections de page distinctes.
 - Conservation de la numérotation des titres et des listes avec les compteurs CSS générés depuis `numbering.xml`.
 - Édition des tableaux avec Tiptap, y compris bordures, fonds, fusions et largeurs de colonnes.
@@ -46,4 +49,5 @@ L’export `.docx` utilise une conversion HTML simplifiée. Il ne garantit pas l
 php -l index.php
 node --input-type=module --check < assets/editor.js
 node --input-type=module --check < assets/word-document.js
+node --input-type=module --check < assets/word-styles.js
 ```

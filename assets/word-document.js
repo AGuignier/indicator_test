@@ -12,6 +12,7 @@ import TextStyle from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
 import Highlight from '@tiptap/extension-highlight';
 import TextAlign from '@tiptap/extension-text-align';
+import { preserveWordStyles } from './word-styles.js';
 
 const wordNamespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const preservedAttributes = [
@@ -23,6 +24,7 @@ const preservedAttributes = [
     'data-word-toc-start',
     'data-word-toc-end',
     'data-word-style',
+    'data-word-style-name',
     'data-word-numbering',
     'data-word-run'
 ];
@@ -273,8 +275,7 @@ function readTocFields(sourceParagraphs) {
     return fields;
 }
 
-async function preserveTocFields(arrayBuffer, container) {
-    const zip = await window.JSZip.loadAsync(arrayBuffer);
+async function preserveTocFields(zip, container) {
     const documentFile = zip.file('word/document.xml');
 
     if (!documentFile) {
@@ -381,18 +382,34 @@ export async function renderDocx(arrayBuffer) {
         preserveWordRuns(container);
         preserveTableWidths(container);
 
-        let messages = [];
+        const zip = await window.JSZip.loadAsync(arrayBuffer);
+        const messages = [];
+        let paragraphStyleResult = {
+            styles: [{ id: 'Normal', name: 'Normal', className: 'docx_normal' }],
+            usedStyleIds: ['Normal'],
+            messages: []
+        };
 
         try {
-            messages = await preserveTocFields(arrayBuffer, container);
+            paragraphStyleResult = await preserveWordStyles(zip, container);
         } catch (error) {
             console.error(error);
-            messages = [
-                {
-                    type: 'warning',
-                    message: 'Le contenu du document est importé, mais les métadonnées du sommaire n’ont pas pu être lues.'
-                }
-            ];
+            messages.push({
+                type: 'warning',
+                message: 'Les styles Word n’ont pas pu être lus. Le menu conserve les styles génériques.'
+            });
+        }
+
+        messages.push(...paragraphStyleResult.messages);
+
+        try {
+            messages.push(...await preserveTocFields(zip, container));
+        } catch (error) {
+            console.error(error);
+            messages.push({
+                type: 'warning',
+                message: 'Le contenu du document est importé, mais les métadonnées du sommaire n’ont pas pu être lues.'
+            });
         }
 
         const styles = Array.from(styleContainer.querySelectorAll('style'))
@@ -402,7 +419,9 @@ export async function renderDocx(arrayBuffer) {
         return {
             html: container.innerHTML,
             styles,
-            messages
+            messages,
+            paragraphStyles: paragraphStyleResult.styles,
+            usedStyleIds: paragraphStyleResult.usedStyleIds
         };
     } finally {
         sandbox.remove();
