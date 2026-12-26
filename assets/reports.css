@@ -12,7 +12,7 @@
     gap: 16px;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+    margin-bottom: 30px;
 }
 
 .report-logo {
@@ -24,7 +24,12 @@
 .report-title {
     margin: 0;
     color: var(--dark, #212529);
-    font-size: 26px;
+    font-size: 32px;
+    font-weight: 500;
+}
+
+.report-editor-page .page-title {
+    margin-left: 30px;
 }
 
 .report-top-actions {
@@ -69,6 +74,16 @@
 .report-button.secondary:hover:not(:disabled) {
     color: #ffffff;
     background: var(--primary, #4361ee);
+}
+
+.report-editor-page .back-button {
+    border-color: var(--gray, #6c757d);
+    color: var(--gray, #6c757d);
+}
+
+.report-editor-page .back-button:hover:not(:disabled) {
+    border-color: var(--gray, #6c757d);
+    background: var(--gray, #6c757d);
 }
 
 .report-button.danger {
@@ -196,11 +211,37 @@
     background: #f5f7fa;
 }
 
+.report-thumbnail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+
+.report-thumbnail-label {
+    color: var(--dark, #212529);
+    font-weight: 600;
+}
+
+.report-thumbnail-status {
+    color: var(--gray, #6c757d);
+    font-size: 13px;
+}
+
+.report-thumbnail-status.error {
+    color: #b42318;
+}
+
 .report-current-image {
-    max-width: 180px;
-    max-height: 120px;
+    width: min(260px, 100%);
+    max-width: 100%;
+    max-height: 360px;
+    padding: 4px;
+    border: 1px solid #dddddd;
     border-radius: 6px;
-    object-fit: cover;
+    background: #ffffff;
+    object-fit: contain;
 }
 
 .report-pdf-source {
@@ -208,6 +249,10 @@
 }
 
 @media (max-width: 800px) {
+    .report-editor-page .page-title {
+        margin-left: 0;
+    }
+
     .report-header {
         align-items: flex-start;
         flex-direction: column;

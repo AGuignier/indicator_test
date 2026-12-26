@@ -30,8 +30,9 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rapport - Indicator</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="style2.css">
     <link rel="stylesheet" href="assets/styles.css">
     <link rel="stylesheet" href="assets/reports.css">
 </head>
@@ -40,12 +41,21 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         <?php include 'menu.php'; ?>
     </div>
     <main class="main-content">
-        <header class="report-header report-editor-header">
-            <h1 class="report-title">Rapport</h1>
-            <div class="report-top-actions">
-                <button type="button" id="save-report" class="report-button secondary">Enregistrer</button>
-                <button type="button" id="export-docx" class="report-button">Word</button>
-                <button type="button" id="export-pdf" class="report-button">PDF</button>
+        <header class="header report-header report-editor-header">
+            <h1 class="page-title report-title">Rapport</h1>
+            <div class="header-actions report-top-actions">
+                <a class="back-button report-button secondary" href="Rapports.php">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour
+                </a>
+                <button type="button" id="save-report" class="save-button report-button">
+                    <i class="fas fa-save" aria-hidden="true"></i> Enregistrer
+                </button>
+                <button type="button" id="export-docx" class="export-button report-button">
+                    <i class="fas fa-file-word" aria-hidden="true"></i> Word
+                </button>
+                <button type="button" id="export-pdf" class="export-button report-button">
+                    <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+                </button>
             </div>
         </header>
 
@@ -65,20 +75,26 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
                         accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     >
                 </label>
-                <label class="report-field" for="report-image">
-                    Image de carte
-                    <input type="file" id="report-image" accept="image/jpeg,image/png,image/gif,image/webp">
-                </label>
             </div>
 
-            <?php if ($report && !empty($report['lienImage'])): ?>
+            <div class="report-thumbnail-field">
+                <span class="report-thumbnail-label">Aperçu de la première page</span>
                 <img
-                    id="current-report-image"
+                    id="report-thumbnail"
                     class="report-current-image"
-                    src="rapport_export.php?format=image&amp;id=<?= (int) $report['id'] ?>"
-                    alt="Image actuelle du rapport"
+                    <?php if ($report && !empty($report['lienImage'])): ?>
+                        src="rapport_export.php?format=image&amp;id=<?= (int) $report['id'] ?>"
+                    <?php else: ?>
+                        hidden
+                    <?php endif; ?>
+                    alt="Première page du document Word"
                 >
-            <?php endif; ?>
+                <span id="report-thumbnail-status" class="report-thumbnail-status" role="status">
+                    <?= $report && !empty($report['lienImage'])
+                        ? 'Vignette enregistrée sur le serveur.'
+                        : 'Elle sera générée automatiquement après l’import du document Word.' ?>
+                </span>
+            </div>
 
             <div id="status" class="status" role="status" aria-live="polite">Chargement de l’éditeur…</div>
             <ul id="import-messages" class="messages" aria-label="Messages de conversion" hidden></ul>
@@ -113,7 +129,9 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         window.initialWordStyles = <?= json_encode($initialStyles, $jsonFlags) ?>;
     </script>
     <?php require 'editor_libraries.php'; ?>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.3/dist/html2pdf.bundle.min.js" defer></script>
+    <script src="assets/report-thumbnail.js"></script>
     <script src="assets/report-export.js"></script>
     <script type="module" src="assets/editor.js"></script>
     <script src="assets/page_rapport.js" defer></script>

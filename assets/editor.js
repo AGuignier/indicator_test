@@ -427,7 +427,12 @@ fileInput.addEventListener('change', async () => {
             .replace(/[\\/:*?"<>|]/g, '-')
             .trim() || 'document';
         window.dispatchEvent(new window.CustomEvent('indicator:imported', {
-            detail: { baseName, fileName: file.name }
+            detail: {
+                baseName,
+                fileName: file.name,
+                firstPageHtml: result.firstPageHtml,
+                styles: result.styles
+            }
         }));
         closeSourcePanel();
         showImportMessages(result.messages);

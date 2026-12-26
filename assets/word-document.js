@@ -415,9 +415,11 @@ export async function renderDocx(arrayBuffer) {
         const styles = Array.from(styleContainer.querySelectorAll('style'))
             .map(style => style.textContent)
             .filter(Boolean);
+        const firstPage = container.querySelector('section.docx');
 
         return {
             html: container.innerHTML,
+            firstPageHtml: firstPage ? firstPage.outerHTML : '',
             styles,
             messages,
             paragraphStyles: paragraphStyleResult.styles,
