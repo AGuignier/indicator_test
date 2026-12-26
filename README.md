@@ -48,6 +48,9 @@ L’export `.docx` utilise une conversion HTML simplifiée. Il ne garantit pas l
 - `Rapports.php` affiche les cartes des rapports avec export Word, export PDF, modification, duplication et suppression.
 - `page_rapport.php` permet de créer ou modifier un rapport, avec un bouton Retour et le style de la page de création des présentations.
 - Après l’import d’un DOCX, `assets/report-thumbnail.js` génère un JPEG de sa première page avec html2canvas, affiche l’aperçu et l’envoie lors de l’enregistrement ; PHP conserve son chemin dans `lienImage`.
+- Un clic dans le document affiche un bouton `+` dans la marge. La fenêtre `assets/report-graphs.js` liste les graphes de l’utilisateur avec titre, description et image à droite, dans une zone scrollable.
+- `rapport_graphes.php` lit la table `graphes` pour l’utilisateur connecté et retourne `id`/`id_graphe`, `titre`, `description` et `lien_execution`.
+- Le bouton **Ajouter** insère l’image à la position cliquée avec le nom du graphe en petite légende. L’ID reste visible dans l’éditeur, mais est retiré du HTML, du DOCX et du PDF finaux.
 - `menu.php` contient l’entrée **Mes rapports** après **Mes présentations**.
 - `rapport_actions.php` gère les écritures et `rapport_export.php` les téléchargements après vérification de la session et de la propriété du rapport.
 

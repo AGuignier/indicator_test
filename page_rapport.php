@@ -103,11 +103,21 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         <section class="report-window" aria-label="Modifier le document">
             <?php require 'editor_toolbar.php'; ?>
 
-            <div
-                id="editor"
-                class="editor"
-                data-initial-content="<?= htmlspecialchars($initialHtml, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
-            ></div>
+            <div class="report-editor-shell">
+                <div
+                    id="editor"
+                    class="editor"
+                    data-initial-content="<?= htmlspecialchars($initialHtml, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                ></div>
+                <button
+                    type="button"
+                    id="graph-context-add"
+                    class="graph-context-add"
+                    title="Ajouter un graphique"
+                    aria-label="Ajouter un graphique à cet endroit"
+                    hidden
+                >+</button>
+            </div>
             <div id="word-styles" aria-hidden="true" hidden></div>
 
             <div id="source-panel" class="source-panel" hidden>
@@ -124,6 +134,26 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         </noscript>
     </main>
 
+    <div id="report-graph-modal" class="report-graph-modal" hidden>
+        <div class="report-graph-dialog" role="dialog" aria-modal="true" aria-labelledby="report-graph-modal-title">
+            <div class="report-graph-modal-header">
+                <div id="report-graph-modal-title" class="report-graph-modal-title">Ajouter un graphique</div>
+                <button
+                    type="button"
+                    id="report-graph-modal-close"
+                    class="report-graph-modal-close"
+                    aria-label="Fermer la liste des graphiques"
+                ><i class="fas fa-times" aria-hidden="true"></i></button>
+            </div>
+            <div id="report-graph-list" class="report-graph-list"></div>
+            <div id="report-graph-modal-status" class="report-graph-modal-status" role="status" aria-live="polite"></div>
+            <div class="report-graph-modal-actions">
+                <button type="button" id="report-graph-cancel" class="report-button secondary">Annuler</button>
+                <button type="button" id="report-graph-insert" class="report-button" disabled>Ajouter</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         window.reportCsrf = <?= json_encode(csrfToken(), $jsonFlags) ?>;
         window.initialWordStyles = <?= json_encode($initialStyles, $jsonFlags) ?>;
@@ -134,6 +164,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <script src="assets/report-thumbnail.js"></script>
     <script src="assets/report-export.js"></script>
     <script type="module" src="assets/editor.js"></script>
+    <script src="assets/report-graphs.js" defer></script>
     <script src="assets/page_rapport.js" defer></script>
 </body>
 </html>

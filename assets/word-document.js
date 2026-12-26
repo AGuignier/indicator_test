@@ -106,6 +106,67 @@ const DocxRun = Mark.create({
     }
 });
 
+const ReportGraph = Node.create({
+    name: 'reportGraph',
+    group: 'block',
+    atom: true,
+    draggable: true,
+    selectable: true,
+
+    addAttributes() {
+        return {
+            graphId: { default: '' },
+            name: { default: '' },
+            src: { default: '' },
+            alt: { default: '' }
+        };
+    },
+
+    parseHTML() {
+        return [
+            {
+                tag: 'figure[data-report-graph]',
+                getAttrs: element => {
+                    const image = element.querySelector('img');
+                    const name = element.querySelector('.report-graph-name');
+
+                    return {
+                        graphId: element.getAttribute('data-graph-id') || '',
+                        name: element.getAttribute('data-graph-name') || name?.textContent || '',
+                        src: image?.getAttribute('src') || '',
+                        alt: image?.getAttribute('alt') || ''
+                    };
+                }
+            }
+        ];
+    },
+
+    renderHTML({ node }) {
+        const { graphId, name, src, alt } = node.attrs;
+
+        return [
+            'figure',
+            {
+                class: 'report-graph',
+                'data-report-graph': 'true',
+                'data-graph-id': graphId,
+                'data-graph-name': name
+            },
+            ['img', { src, alt: alt || name }],
+            [
+                'figcaption',
+                { class: 'report-graph-caption' },
+                ['span', { class: 'report-graph-name' }, name],
+                ['span', { class: 'report-graph-id', 'data-editor-only': 'true' }, ` (${graphId})`]
+            ]
+        ];
+    },
+
+    renderText({ node }) {
+        return node.attrs.name;
+    }
+});
+
 const WordPageBreak = Node.create({
     name: 'wordPageBreak',
     group: 'block',
@@ -138,6 +199,7 @@ export const wordExtensions = [
     DocxPage,
     DocxArticle,
     DocxRun,
+    ReportGraph,
     WordPageBreak,
     Underline,
     Subscript,

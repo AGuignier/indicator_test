@@ -298,9 +298,16 @@ function escapeStyleContents(value) {
     return value.replace(/<\/style/gi, '');
 }
 
+function getFinalContent() {
+    const container = document.createElement('div');
+    container.innerHTML = editor.getHTML();
+    container.querySelectorAll('[data-editor-only]').forEach(element => element.remove());
+    return container.innerHTML;
+}
+
 function buildDocumentHtml() {
     const title = escapeHtml(baseName);
-    const content = editor.getHTML();
+    const content = getFinalContent();
     const wordStyles = escapeStyleContents(getWordStyles());
 
     return `<!doctype html>
@@ -316,6 +323,9 @@ section.docx:last-child { break-after: auto; page-break-after: auto; }
 .docx-manual-page-break { margin: 24px 0; border-top: 2px dashed #94a3b8; }
 blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid #94a3b8; color: #5b6b7b; }
 table { border-collapse: collapse; }
+.report-graph { max-width: 100%; margin: 16px auto; text-align: center; }
+.report-graph img { max-width: 100%; height: auto; }
+.report-graph-caption { margin-top: 4px; color: #6c757d; font-size: 11px; }
 ${wordStyles}
 </style>
 </head>
