@@ -29,9 +29,9 @@ function normalizeReportGraph(array $row): ?array
 
 try {
     $statement = database()->prepare(
-        'SELECT * FROM graphes WHERE idutilisateur = :idutilisateur'
+        'SELECT * FROM graphes WHERE utilisateur = :utilisateur'
     );
-    $statement->execute(['idutilisateur' => $userId]);
+    $statement->execute(['utilisateur' => $userId]);
     $graphs = array_values(array_filter(array_map(
         'normalizeReportGraph',
         $statement->fetchAll()
